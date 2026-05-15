@@ -164,3 +164,5 @@ app.post('/api/save-edit', async (req, res) => {
 });
 
 app.listen(PORT, () => console.log(`🚀 PSL AI Server Active on Port ${PORT}`));
+
+module.exports = app;
