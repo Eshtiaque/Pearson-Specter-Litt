@@ -46,7 +46,7 @@ function App() {
     setStatusType('info');
 
     try {
-      const response = await axios.post('http://localhost:5000/api/upload', formData);
+      const response = await axios.post('https://pearson-specter-litt-six.vercel.app/api/upload', formData);
       setExtractedData(response.data);
       setMessage('Document processed successfully!');
       setStatusType('success');
@@ -65,7 +65,7 @@ function App() {
     if (!extractedData?.extractedText) return;
     setGeneratingDraft(true);
     try {
-      const response = await axios.post('http://localhost:5000/api/generate-draft', {
+      const response = await axios.post('https://pearson-specter-litt-six.vercel.app/api/generate-draft', {
         context: extractedData.extractedText
       });
       setOriginalDraft(response.data.draft);
@@ -98,7 +98,7 @@ function App() {
     }
     setSavingEdit(true);
     try {
-      await axios.post('http://localhost:5000/api/save-edit', { 
+      await axios.post('https://pearson-specter-litt-six.vercel.app/api/save-edit', { 
         originalDraft, 
         editedDraft: draft 
       });

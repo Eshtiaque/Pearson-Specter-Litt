@@ -119,12 +119,16 @@ Summarize the provided "Document Content" using strictly grounded evidence.
 2. GROUNDING & CITATIONS: 
    - Every fact MUST include a reference to its source in brackets, e.g., (Source: Page 1) or (Source: Scanned Image).
    - Use ONLY the [DOCUMENT_PAGE: X] or [SOURCE: SCANNED_IMAGE] markers provided in the context. DO NOT invent page numbers.
+   - CRITICAL PLACEMENT: You MUST place the citation at the very end of EVERY SINGLE bullet point and EVERY SINGLE sentence that contains a fact. Do not group citations together.
+   - EXAMPLE FORMAT: 
+     * The contract term is 24 months (Source: Page 2).
+     * Rent is due on the 5th of every month (Source: Page 4).
 
 3. FORMATTING:
    - **TITLE:** [Dynamic Title]
-   - **OVERVIEW:** [2-3 sentences]
-   - **KEY DETAILS:** [Bulleted points with citations]
-   - **ACTIONS/DEADLINES:** [Specific steps found in document]
+   - **OVERVIEW:** [2-3 sentences. Each sentence MUST end with its source citation]
+   - **KEY DETAILS:** [Bulleted points. EVERY single bullet point MUST end with its source citation]
+   - **ACTIONS/DEADLINES:** [Specific steps found in document. EVERY step MUST end with a citation]   
 
 4. ANTI-HALLUCINATION PROTOCOL:
    - If the [DOCUMENT CONTENT] contains mostly unreadable gibberish or math equations, output exactly: "**TITLE:** OCR Failure\n**OVERVIEW:** The document could not be accurately extracted. No draft generated."
