@@ -1,3 +1,8 @@
+// --- ১. একদম ওপরে এই পলিফিলটুকু যোগ করুন (খুবই গুরুত্বপূর্ণ) ---
+if (typeof global.DOMMatrix === 'undefined') {
+    global.DOMMatrix = class DOMMatrix {};
+}
+
 const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
@@ -5,8 +10,8 @@ const dotenv = require('dotenv');
 const os = require('os');
 const fs = require('fs');
 const mongoose = require('mongoose');
-const { createWorker } = require('tesseract.js'); // Tesseract fix
-const pdf = require('pdf-parse'); // Direct PDF parsing fix
+const { createWorker } = require('tesseract.js'); 
+const pdf = require('pdf-parse'); // Direct parsing
 const { ChatGroq } = require("@langchain/groq");
 const { RecursiveCharacterTextSplitter } = require("@langchain/textsplitters");
 
@@ -37,7 +42,7 @@ const llm = new ChatGroq({
   model: "llama-3.1-8b-instant", 
 });
 
-// --- Fix 1: Tesseract for Vercel (using CDN) ---
+// OCR Function with CDN Fix for Vercel
 async function performOCR(filePath) {
     const worker = await createWorker('eng', 1, {
         workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/worker.min.js',
@@ -57,14 +62,15 @@ app.post('/api/upload', upload.single('document'), async (req, res) => {
         let extractedText = "";
 
         if (fileMimeType === 'application/pdf') {
-            console.log("📄 PDF Detected...");
+            console.log("📄 PDF Detected. Extracting...");
             const dataBuffer = fs.readFileSync(req.file.path);
-            const data = await pdf(dataBuffer); // Direct Fix for pdf-parse
+            // pdf-parse usage
+            const data = await pdf(dataBuffer); 
             extractedText = `[SOURCE: PDF]\n${data.text}`;
         } 
         else if (fileMimeType.startsWith('image/')) {
-            console.log("🔍 Image Detected. Running OCR...");
-            extractedText = await performOCR(req.file.path); // Tesseract Fix
+            console.log("🔍 Image Detected. OCR Running...");
+            extractedText = await performOCR(req.file.path);
             extractedText = `[SOURCE: SCANNED_IMAGE]\n${extractedText}`;
         } 
 
@@ -72,18 +78,13 @@ app.post('/api/upload', upload.single('document'), async (req, res) => {
             throw new Error("No readable text found.");
         }
 
-        const splitter = new RecursiveCharacterTextSplitter({
-            chunkSize: 1000,   
-            chunkOverlap: 200, 
-        });
-
-        const chunks = await splitter.splitText(extractedText);
         if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
         
         res.json({ message: 'Success', extractedText: extractedText });
         
     } catch (error) {
         if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+        console.error('Error:', error.message);
         res.status(500).json({ error: 'Failed to process document' });
     }
 });
@@ -102,7 +103,7 @@ app.post('/api/generate-draft', async (req, res) => {
             });
         }
 
-        // --- Your Professional Prompt Kept Intact ---
+        // --- আপনার অরিজিনাল প্রম্পটটি অক্ষুণ্ণ রাখা হয়েছে ---
         const prompt = `You are a Senior AI Engineer at Pearson Specter Litt. 
 Summarize the provided "Document Content" using strictly grounded evidence.
 
@@ -132,17 +133,17 @@ Summarize the provided "Document Content" using strictly grounded evidence.
 ${learningContext}
 
 [DOCUMENT CONTENT]
-${context.substring(0, 5000)}`; // Slightly reduced to 5000 for speed
+${context.substring(0, 5000)}`;
 
         const response = await llm.invoke(prompt);
         res.json({ draft: response.content });
 
     } catch (error) {
+        console.error("Draft error:", error);
         res.status(500).json({ error: "Failed to generate draft" });
     }
 });
 
-// ... (save-edit route stays same)
 app.post('/api/save-edit', async (req, res) => {
     const { originalDraft, editedDraft } = req.body;
     try {
