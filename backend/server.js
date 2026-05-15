@@ -28,7 +28,8 @@ const editSchema = new mongoose.Schema({
     timestamp: { type: Date, default: Date.now }
 });
 
-const PslDraft = mongoose.model('PslDraft', editSchema, 'psl_draft_edits');
+// const PslDraft = mongoose.model('PslDraft', editSchema, 'psl_draft_edits');
+const PslDraft = mongoose.models.PslDraft || mongoose.model('PslDraft', editSchema, 'psl_draft_edits');
 const upload = multer({ dest: 'uploads/' });
 
 const llm = new ChatGroq({
