@@ -16,6 +16,9 @@ function App() {
   const [isEditing, setIsEditing] = useState(false);
   const [copied, setCopied] = useState(false);
 
+
+ 
+
   const handleFileChange = (e) => {
     if (e.target.files[0]) {
       setFile(e.target.files[0]);
@@ -23,6 +26,7 @@ function App() {
     }
   };
 
+  
   const handleRemoveFile = () => {
     setFile(null);
     setExtractedData(null);
@@ -82,6 +86,10 @@ function App() {
     toast.success('Copied to clipboard!'); 
     setTimeout(() => setCopied(false), 2000);
   };
+
+  //just for testing, to see the copied state in action
+   console.log(copied);
+  
 
   const handleSaveEdit = async () => {
     if (originalDraft === draft) {
