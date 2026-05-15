@@ -34,8 +34,14 @@ The system is built as a decoupled Client-Server architecture to ensure modulari
 ## 4. Assumptions & Trade-offs
 
 * **Trade-off: Server-Side JS OCR vs. Python Microservice:** I prioritized running OCR (`Tesseract.js`) directly within the Node.js backend. While a dedicated Python microservice (using `easyocr` or `pytesseract`) might offer marginally better edge-case handling, keeping the entire backend in Node.js ensures the system is portable, easy for reviewers to run locally, and avoids complex Docker/Python dependency setups (`node-gyp` issues).
+
+* **Trade-off: Serverless (Vercel) vs. Dedicated VPS:** For this MVP, Vercel was used for deployment. However, Vercel’s **10-second execution limit** for Hobby plans is a significant constraint for compute-heavy OCR and LLM tasks. To mitigate this, I optimized the context window and implemented CDN-based Tesseract cores. In a production environment, I would architecture this using an **Asynchronous Task Queue (e.g., BullMQ or AWS Lambda with SQS)** to handle long-running document processing without blocking the client request.
+
+* **Trade-off: CDN-based OCR Assets:** Due to Vercel's read-only file system and WASM execution limits, the system is configured to load Tesseract worker scripts and language data via **CDN (jsdelivr)**. This ensures stability in serverless environments but introduces a dependency on external network availability for the OCR engine to initialize during the cold start.
+
 * **Assumption: Style Over Content:** For the "Improvement from Operator Edits" feature, the system assumes the operator is editing for *style, structure, and tone* rather than adding brand new external facts. The prompt specifically instructs the AI to learn the format from past edits but pull facts *only* from the current document.
-* **Assumption: Edit History Limit:** To manage token context limits and prevent prompt bloat, the system retrieves only the most recent user edits to define the current preferred style.
+
+* **Assumption: Edit History Limit:** To manage token context limits and prevent prompt bloat, the system retrieves only the most recent user edits to define the current preferred style. This ensures the prompt remains focused and cost-effective while still capturing the user's latest aesthetic preferences.
 
 ## 5. Evaluation Approach & Results
 
