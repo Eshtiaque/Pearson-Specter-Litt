@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
 const dotenv = require('dotenv');
+const os = require('os');
 const fs = require('fs');
 const mongoose = require('mongoose');
 const Tesseract = require('tesseract.js'); 
@@ -30,7 +31,8 @@ const editSchema = new mongoose.Schema({
 
 // const PslDraft = mongoose.model('PslDraft', editSchema, 'psl_draft_edits');
 const PslDraft = mongoose.models.PslDraft || mongoose.model('PslDraft', editSchema, 'psl_draft_edits');
-const upload = multer({ dest: 'uploads/' });
+//const upload = multer({ dest: 'uploads/' });
+const upload = multer({ dest: os.tmpdir() });
 
 const llm = new ChatGroq({
   apiKey: process.env.GROQ_API_KEY,
